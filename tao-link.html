@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Tạo link mời khách — Thiệp cưới</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #2e3b2c; --moss: #4f5d3f; --sage: #9eaa8c; --sage-light: #e3e6d6;
+      --paper: #faf8f2; --ink: #2b2d26; --ink-soft: #5f6257; --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 48px;
+      font-family: "Quicksand", system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+      color: var(--ink); background: var(--sage-light);
+    }
+    main { max-width: 640px; margin: 0 auto; }
+    h1 { margin: 0; font-family: "Great Vibes", cursive; font-weight: 400; font-size: 2.6rem; color: var(--moss); text-align: center; }
+    .lead { margin: 4px 0 24px; text-align: center; color: var(--ink-soft); }
+    .box { background: var(--paper); border-radius: 14px; padding: 20px; box-shadow: 0 6px 20px rgba(46, 59, 44, .08); margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .hint { font-size: .82rem; color: var(--ink-soft); margin: 6px 0 0; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--sage); border-radius: 8px;
+      font: inherit; color: var(--ink); background: #fff;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    input:focus, textarea:focus { outline: 2px solid var(--sage); outline-offset: 1px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .count { font-size: .85rem; color: var(--ink-soft); }
+    button {
+      border: 1px solid var(--moss); border-radius: 999px; padding: 7px 16px; cursor: pointer;
+      font: inherit; font-size: .85rem; font-weight: 500; background: var(--moss); color: var(--white);
+    }
+    button.ghost { background: transparent; color: var(--moss); }
+    button.done { background: var(--forest); border-color: var(--forest); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--sage-light); }
+    li:first-child { border-top: 0; }
+    .who { flex: 1; min-width: 0; }
+    .who strong { display: block; }
+    .who a { display: block; font-size: .8rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty { color: var(--ink-soft); font-size: .9rem; margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tạo link mời khách</h1>
+    <p class="lead">Mỗi khách một link riêng — thiệp sẽ hiện "Thân mời <em>tên khách</em>".</p>
+
+    <section class="box">
+      <label for="base">Link thiệp</label>
+      <input id="base" type="url" spellcheck="false" />
+      <p class="hint">Tự điền theo trang đang mở. Khi đã đưa lên GitHub Pages, thay bằng link thật, ví dụ <code>https://ten-ban.github.io/wedding/</code></p>
+    </section>
+
+    <section class="box">
+      <label for="names">Danh sách khách — mỗi dòng một người</label>
+      <textarea id="names" spellcheck="false" placeholder="Anh Nam và gia đình&#10;Cô Lan&#10;Bạn Minh"></textarea>
+      <p class="hint">Tối đa 60 ký tự mỗi tên. Danh sách chỉ nằm trên máy bạn, không gửi đi đâu.</p>
+    </section>
+
+    <section class="box">
+      <div class="row">
+        <span class="count" id="count">0 link</span>
+        <button class="ghost" id="copyAll" type="button">Sao chép tất cả</button>
+      </div>
+      <ul id="list"></ul>
+      <p class="empty" id="empty">Nhập tên khách ở trên để tạo link.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var baseEl = document.getElementById("base");
+      var namesEl = document.getElementById("names");
+      var listEl = document.getElementById("list");
+      var countEl = document.getElementById("count");
+      var emptyEl = document.getElementById("empty");
+      var STORE = "tao-link:names";
+
+      // Link thiệp = thư mục chứa trang này (index.html nằm cùng chỗ)
+      baseEl.value = new URL("./", location.href).href;
+      try { namesEl.value = localStorage.getItem(STORE) || ""; } catch (e) {}
+
+      function names() {
+        return namesEl.value.split("\n")
+          .map(function (s) { return s.trim().slice(0, 60); })
+          .filter(Boolean);
+      }
+      function linkFor(name) {
+        var base = baseEl.value.trim() || new URL("./", location.href).href;
+        var url = new URL(base);
+        url.searchParams.set("to", name);
+        return url.href;
+      }
+
+      function copy(text, btn) {
+        var done = function () {
+          var old = btn.textContent;
+          btn.textContent = "Đã chép ✓"; btn.classList.add("done");
+          setTimeout(function () { btn.textContent = old; btn.classList.remove("done"); }, 1500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+        } else { fallback(text); done(); }
+      }
+      function fallback(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function render() {
+        var list = names();
+        try { localStorage.setItem(STORE, namesEl.value); } catch (e) {}
+        listEl.textContent = "";
+        countEl.textContent = list.length + " link";
+        emptyEl.hidden = list.length > 0;
+        var base;
+        try { base = new URL(baseEl.value.trim()); } catch (e) { base = null; }
+        if (!base) { emptyEl.hidden = false; emptyEl.textContent = "Link thiệp chưa đúng — kiểm tra lại ô phía trên."; return; }
+        emptyEl.textContent = "Nhập tên khách ở trên để tạo link.";
+
+        list.forEach(function (name) {
+          var url = linkFor(name);
+          var li = document.createElement("li");
+          var who = document.createElement("div"); who.className = "who";
+          var strong = document.createElement("strong"); strong.textContent = name;
+          var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = url;
+          who.appendChild(strong); who.appendChild(a);
+          var btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Sao chép";
+          btn.addEventListener("click", function () { copy(url, btn); });
+          li.appendChild(who); li.appendChild(btn);
+          listEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("copyAll").addEventListener("click", function () {
+        var text = names().map(function (n) { return n + ": " + linkFor(n); }).join("\n");
+        if (text) copy(text, this);
+      });
+      namesEl.addEventListener("input", render);
+      baseEl.addEventListener("input", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Ảnh gốc (nếu thêm lại để nén) — quá nặng, không cần cho website; bản nén nằm trong assets/
+/images/
+
+# File rác của hệ điều hành / trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
